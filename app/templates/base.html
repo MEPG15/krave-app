@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Krave{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">KRAVE</a>
+    {% if user %}
+    <nav class="nav">
+      {% if user.role.value == 'superadmin' %}
+        <a href="/admin">Panel</a>
+        <a href="/admin/insumos">Insumos</a>
+        <a href="/admin/productos">Productos</a>
+        <a href="/admin/usuarios">Usuarios</a>
+      {% else %}
+        <a href="/operador">Inicio</a>
+      {% endif %}
+      <span class="user">{{ user.username }} · {{ user.role.value }}</span>
+      <a class="btn-ghost" href="/logout">Salir</a>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% if message %}
+      <div class="flash flash-{{ message_type or 'info' }}">{{ message }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">Krave · v0.1.0 — entorno de desarrollo</footer>
+</body>
+</html>

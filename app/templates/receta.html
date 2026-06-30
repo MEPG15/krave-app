@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Receta de {{ producto.nombre }} · Krave{% endblock %}
+{% block content %}
+<p><a class="btn-ghost" href="/admin/productos">← Productos</a></p>
+<h1>Receta — {{ producto.nombre }}</h1>
+<p class="muted">Desglose de insumos medibles que componen el producto.</p>
+
+<div class="card">
+  <h2>Agregar ingrediente</h2>
+  {% if insumos %}
+  <form method="post" action="/admin/productos/{{ producto.id }}/receta" class="row-form">
+    <label>Insumo
+      <select name="insumo_id" required>
+        {% for i in insumos %}
+          <option value="{{ i.id }}">{{ i.nombre }} ({{ i.unidad_medida }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Cantidad
+      <input type="number" step="any" min="0" name="cantidad" required placeholder="0.0">
+    </label>
+    <button type="submit" class="btn-primary">Añadir</button>
+  </form>
+  {% else %}
+  <p class="muted">Primero registra <a href="/admin/insumos">insumos</a> para poder armar la receta.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Insumo</th><th>Cantidad</th><th>Unidad</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item in producto.receta_items %}
+        <tr>
+          <td>{{ item.insumo.nombre }}</td>
+          <td>{{ item.cantidad }}</td>
+          <td>{{ item.insumo.unidad_medida }}</td>
+          <td>
+            <form method="post" action="/admin/productos/{{ producto.id }}/receta/{{ item.id }}/eliminar">
+              <button type="submit" class="btn-danger">Quitar</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">La receta aún no tiene ingredientes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

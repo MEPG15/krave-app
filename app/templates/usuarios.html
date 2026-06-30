@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Usuarios · Krave{% endblock %}
+{% block content %}
+<h1>Usuarios</h1>
+<p class="muted">Crea cuentas de Operador con acceso restringido.</p>
+
+<div class="card">
+  <h2>Nuevo operador</h2>
+  <form method="post" action="/admin/usuarios" class="row-form">
+    <label>Usuario
+      <input name="username" required minlength="3" autocomplete="off">
+    </label>
+    <label>Contraseña
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn-primary">Crear operador</button>
+  </form>
+  <p class="hint">La contraseña debe tener al menos 8 caracteres.</p>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Usuario</th><th>Rol</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      {% for u in usuarios %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.username }}</td>
+          <td><span class="tag tag-{{ u.role.value }}">{{ u.role.value }}</span></td>
+          <td>{{ "Activo" if u.is_active else "Inactivo" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

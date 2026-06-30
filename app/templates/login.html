@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Ingreso · Krave{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Iniciar sesión</h1>
+  <p class="muted">Accede con tu usuario y contraseña.</p>
+  <form method="post" action="/login">
+    <label>Usuario
+      <input name="username" required autofocus autocomplete="username">
+    </label>
+    <label>Contraseña
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit" class="btn-primary">Entrar</button>
+  </form>
+</div>
+{% endblock %}

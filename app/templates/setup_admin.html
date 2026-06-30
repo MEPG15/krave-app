@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Configuración inicial · Krave{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <span class="badge">Paso 1 de 2</span>
+  <h1>Configuración inicial de Krave</h1>
+  <p class="muted">
+    Crea la cuenta del <strong>SuperAdministrador</strong>. Tendrá acceso total
+    al sistema: datos maestros, recetas y gestión de operadores.
+  </p>
+  <form method="post" action="/setup/admin">
+    <label>Usuario
+      <input name="username" required autofocus minlength="3" autocomplete="username">
+    </label>
+    <label>Contraseña
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Confirmar contraseña
+      <input type="password" name="password2" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn-primary">Crear SuperAdministrador</button>
+  </form>
+  <p class="hint">La contraseña debe tener al menos 8 caracteres.</p>
+</div>
+{% endblock %}

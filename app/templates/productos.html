@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Productos · Krave{% endblock %}
+{% block content %}
+<h1>Productos Finales</h1>
+
+<div class="card">
+  <h2>Nuevo producto</h2>
+  <form method="post" action="/admin/productos" class="row-form">
+    <label>Nombre
+      <input name="nombre" required placeholder="Hamburguesa clásica...">
+    </label>
+    <label>Precio de venta
+      <input type="number" step="any" min="0" name="precio_venta" value="0">
+    </label>
+    <label class="grow">Descripción (opcional)
+      <input name="descripcion" placeholder="Breve descripción">
+    </label>
+    <button type="submit" class="btn-primary">Crear</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Ingredientes</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>{{ p.nombre }}</td>
+          <td>{{ "%.2f"|format(p.precio_venta) }}</td>
+          <td>{{ p.receta_items | length }}</td>
+          <td><a class="btn-ghost" href="/admin/productos/{{ p.id }}/receta">Receta</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Aún no hay productos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

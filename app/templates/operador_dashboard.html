@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Krave{% endblock %}
+{% block content %}
+<h1>Bienvenido, {{ user.username }}</h1>
+<p class="muted">Rol: Operador — acceso restringido.</p>
+
+<div class="grid">
+  <div class="card stat disabled"><span class="num">—</span>Ingreso de ventas</div>
+  <div class="card stat disabled"><span class="num">—</span>Inventario final</div>
+  <div class="card stat disabled"><span class="num">—</span>Egresos diarios</div>
+</div>
+
+<p class="muted">Estas funciones se habilitarán en los próximos sprints.</p>
+{% endblock %}

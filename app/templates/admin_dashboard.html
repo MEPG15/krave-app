@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Panel · Krave{% endblock %}
+{% block content %}
+<h1>Panel de Administración</h1>
+<p class="muted">Configura los datos maestros del negocio y las cuentas de operadores.</p>
+
+<div class="grid">
+  <a class="card stat" href="/admin/insumos"><span class="num">{{ n_insumos }}</span>Insumos</a>
+  <a class="card stat" href="/admin/productos"><span class="num">{{ n_productos }}</span>Productos</a>
+  <a class="card stat" href="/admin/usuarios"><span class="num">{{ n_operadores }}</span>Operadores</a>
+</div>
+
+<div class="card">
+  <h2>Pasos de configuración inicial</h2>
+  <ol class="steps">
+    <li>Registra los <a href="/admin/insumos">Insumos Base</a> (materia prima medible y su stock).</li>
+    <li>Crea los <a href="/admin/productos">Productos Finales</a> que se venden.</li>
+    <li>Define la <strong>Receta</strong> de cada producto (desglose de insumos por plato).</li>
+    <li>Crea las cuentas de <a href="/admin/usuarios">Operadores</a>.</li>
+  </ol>
+</div>
+{% endblock %}

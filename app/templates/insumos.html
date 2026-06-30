@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Insumos · Krave{% endblock %}
+{% block content %}
+<h1>Insumos Base</h1>
+
+<div class="card">
+  <h2>Nuevo insumo</h2>
+  <form method="post" action="/admin/insumos" class="row-form">
+    <label>Nombre
+      <input name="nombre" required placeholder="Tomate, Pan, Queso...">
+    </label>
+    <label>Unidad de medida
+      <input name="unidad_medida" required placeholder="kg, g, L, ml, unidad">
+    </label>
+    <label>Stock actual
+      <input type="number" step="any" min="0" name="stock_actual" value="0">
+    </label>
+    <label>Stock teórico
+      <input type="number" step="any" min="0" name="stock_teorico" value="0">
+    </label>
+    <button type="submit" class="btn-primary">Agregar</button>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Stock actual</th><th>Stock teórico</th></tr>
+    </thead>
+    <tbody>
+      {% for i in insumos %}
+        <tr>
+          <td>{{ i.id }}</td>
+          <td>{{ i.nombre }}</td>
+          <td>{{ i.unidad_medida }}</td>
+          <td>{{ i.stock_actual }}</td>
+          <td>{{ i.stock_teorico }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">Aún no hay insumos registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
