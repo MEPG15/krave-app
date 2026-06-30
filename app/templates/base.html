@@ -17,8 +17,14 @@
         <a href="/admin/productos">Productos</a>
         <a href="/admin/compras">Compras</a>
         <a href="/admin/costos">Costos</a>
+        <a href="/caja">Caja</a>
         <a href="/admin/usuarios">Usuarios</a>
         <a href="/operador/ventas">Ventas</a>
+      {% elif user.role.value == 'socio' %}
+        <a href="/socio">Mi línea</a>
+        <a href="/socio/compras/nueva">Nueva compra</a>
+        <a href="/socio/compras">Compras</a>
+        <a href="/caja">Caja menor</a>
       {% else %}
         <a href="/operador">Inicio</a>
         <a href="/operador/ventas/nueva">Nueva venta</a>

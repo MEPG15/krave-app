@@ -49,3 +49,29 @@ def require_superadmin(user: Usuario = Depends(require_user)) -> Usuario:
     if user.role != RoleEnum.SUPERADMIN:
         raise NotAuthorized()
     return user
+
+
+def require_roles(*roles: RoleEnum):
+    """Crea una dependencia que exige uno de los roles indicados."""
+
+    def dependency(user: Usuario = Depends(require_user)) -> Usuario:
+        if user.role not in roles:
+            raise NotAuthorized()
+        return user
+
+    return dependency
+
+
+# Atajos legibles para combinaciones frecuentes.
+def require_socio(user: Usuario = Depends(require_user)) -> Usuario:
+    """Socio o SuperAdmin (el SuperAdmin tiene acceso total)."""
+    if user.role not in (RoleEnum.SOCIO, RoleEnum.SUPERADMIN):
+        raise NotAuthorized()
+    return user
+
+
+def require_ventas(user: Usuario = Depends(require_user)) -> Usuario:
+    """Operador o SuperAdmin (registro de ventas). El Socio no vende."""
+    if user.role not in (RoleEnum.OPERADOR, RoleEnum.SUPERADMIN):
+        raise NotAuthorized()
+    return user

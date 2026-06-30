@@ -122,6 +122,37 @@ su margen. Para cerrar manualmente el lote de un inmedible agotado, usa el botó
 
 ---
 
+## 4. Roles y Caja Menor (Sprint 4)
+
+El sistema tiene **tres niveles de usuario**:
+
+| Rol | Acceso |
+|-----|--------|
+| **SuperAdministrador** | Total: datos maestros, compras (propias y compartidas), costos, usuarios, reposición de caja menor. |
+| **Socio** (Gilberto) | Solo el dashboard de su línea **Clásicos Urbanos**, compras de **sus** insumos y operación de la **Caja Menor** (egresos). |
+| **Operador** (Auxiliar) | Solo **ingreso de ventas** por NLP. Sin acceso a dinero, compras ni configuración. |
+
+### Contabilidad de compras (50/50 automático)
+
+Cada insumo tiene una **propiedad**: SuperAdmin, Socio o **Compartido**. Cuando el
+SuperAdmin compra un insumo **Compartido** (p. ej. Papel Aluminio $33.000), el
+sistema actualiza el stock y **divide el gasto 50/50**: la mitad a las líneas del
+SuperAdmin y la mitad a la línea del Socio (Clásicos Urbanos). Se ve en **Costos →
+Gastos por línea**.
+
+### Caja Menor (fondo independiente del Socio)
+
+- Es un **fondo físico rotatorio** que inicia con **$100.000 COP** y **no** toca
+  las ventas de la registradora.
+- **Egresos** (los registra Gilberto en **Caja menor → Registrar egreso**): cada
+  salida se carga como gasto operativo de la línea **Barril**.
+- **Alerta**: si el saldo baja a **$10.000 COP o menos**, el SuperAdmin ve una
+  alerta en su panel.
+- **Reposición** (solo SuperAdmin, en **Caja → Reponer**): ingresa el monto a
+  recargar y puede adjuntar **foto/PDF o un enlace** del comprobante.
+
+---
+
 ## Alcance del rol Operador
 
 Como Operador tendrás acceso a las operaciones diarias:

@@ -4,6 +4,19 @@
 <h1>Panel de Administración</h1>
 <p class="muted">Configura los datos maestros del negocio y las cuentas de operadores.</p>
 
+{% if caja_alerta %}
+<div class="alert-banner">
+  ⚠️ <strong>Caja Menor baja:</strong> el saldo es ${{ "%.2f"|format(saldo_caja) }}.
+  <a href="/caja">Reponer ahora →</a>
+</div>
+{% endif %}
+
+<div class="grid">
+  <a class="card stat" href="/caja">
+    <span class="num">${{ "%.0f"|format(saldo_caja) }}</span>Caja Menor
+  </a>
+</div>
+
 <div class="grid">
   <a class="card stat" href="/admin/insumos"><span class="num">{{ n_insumos }}</span>Insumos</a>
   <a class="card stat" href="/admin/productos"><span class="num">{{ n_productos }}</span>Productos</a>

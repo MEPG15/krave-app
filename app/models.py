@@ -33,10 +33,27 @@ Base = declarative_base()
 
 
 class RoleEnum(str, enum.Enum):
-    """Roles del control de accesos (RBAC)."""
+    """Roles del control de accesos (RBAC, 3 niveles)."""
 
     SUPERADMIN = "superadmin"  # Acceso total.
-    OPERADOR = "operador"      # Ventas, inventario final y egresos diarios.
+    SOCIO = "socio"            # Dashboard de su línea + compras de SUS insumos + caja menor.
+    OPERADOR = "operador"      # Solo ventas por NLP y cierre de turno.
+
+
+class PropiedadEnum(str, enum.Enum):
+    """Propiedad financiera de un insumo (Sprint 4)."""
+
+    SUPERADMIN = "superadmin"
+    SOCIO = "socio"
+    COMPARTIDO = "compartido"  # Gasto dividido 50/50 al comprarlo el SuperAdmin.
+
+
+class AtribucionEnum(str, enum.Enum):
+    """Línea / centro de costo al que se atribuye un gasto."""
+
+    SUPERADMIN = "SuperAdmin"
+    CLASICOS_URBANOS = "Clásicos Urbanos"  # Línea del Socio.
+    BARRIL = "Barril"                      # Línea de egresos de caja menor.
 
 
 def _utcnow() -> datetime.datetime:
@@ -71,6 +88,13 @@ class Insumo(Base):
     # Medible (se descuenta por gramaje según receta) vs inmedible (sal, aderezos:
     # su costo se reparte como "merma por plato"). Sprint 3.
     es_medible = Column(Boolean, nullable=False, default=True)
+    # Propiedad financiera del insumo (Sprint 4): define a qué línea se atribuye
+    # su gasto al comprarlo (Compartido => 50/50).
+    propiedad = Column(
+        Enum(PropiedadEnum, values_callable=lambda e: [m.value for m in e]),
+        nullable=False,
+        default=PropiedadEnum.SUPERADMIN,
+    )
     created_at = Column(DateTime(timezone=True), default=_utcnow)
 
     # Una eliminación de insumo está bloqueada si forma parte de alguna receta
@@ -221,3 +245,46 @@ class LoteInmedible(Base):
     activo = Column(Boolean, nullable=False, default=True)
 
     insumo = relationship("Insumo")
+
+
+class Gasto(Base):
+    """Gasto atribuido a una línea / centro de costo (Sprint 4).
+
+    Origen ``compra`` (con el 50/50 de insumos compartidos) o ``caja_menor``
+    (egresos del fondo de Gilberto, siempre a la línea 'Barril').
+    """
+
+    __tablename__ = "gastos"
+
+    id = Column(Integer, primary_key=True)
+    concepto = Column(String(200), nullable=False)
+    monto = Column(Float, nullable=False, default=0.0)
+    atribucion = Column(
+        Enum(AtribucionEnum, values_callable=lambda e: [m.value for m in e]),
+        nullable=False,
+    )
+    origen = Column(String(30), nullable=False, default="compra")  # compra | caja_menor
+    referencia_id = Column(Integer, nullable=True)  # id de compra o movimiento.
+    created_at = Column(DateTime(timezone=True), default=_utcnow)
+
+
+class MovimientoCaja(Base):
+    """Movimiento de la Caja Menor (Sprint 4).
+
+    Tipos: ``apertura`` (fondo inicial), ``egreso`` (salida registrada por el
+    Socio → gasto de la línea 'Barril') y ``reposicion`` (recarga del SuperAdmin,
+    con comprobante opcional).
+    """
+
+    __tablename__ = "movimientos_caja"
+
+    id = Column(Integer, primary_key=True)
+    tipo = Column(String(20), nullable=False)  # apertura | egreso | reposicion
+    monto = Column(Float, nullable=False, default=0.0)
+    concepto = Column(String(200), nullable=True)
+    comprobante_url = Column(String(500), nullable=True)      # Enlace externo.
+    comprobante_archivo = Column(String(255), nullable=True)  # Archivo subido.
+    usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_utcnow)
+
+    usuario = relationship("Usuario")

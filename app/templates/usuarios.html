@@ -2,10 +2,10 @@
 {% block title %}Usuarios · Krave{% endblock %}
 {% block content %}
 <h1>Usuarios</h1>
-<p class="muted">Crea cuentas de Operador con acceso restringido.</p>
+<p class="muted">Crea cuentas de Socio u Operador. El SuperAdministrador es único.</p>
 
 <div class="card">
-  <h2>Nuevo operador</h2>
+  <h2>Nuevo usuario</h2>
   <form method="post" action="/admin/usuarios" class="row-form">
     <label>Usuario
       <input name="username" required minlength="3" autocomplete="off">
@@ -13,7 +13,13 @@
     <label>Contraseña
       <input type="password" name="password" required minlength="8" autocomplete="new-password">
     </label>
-    <button type="submit" class="btn-primary">Crear operador</button>
+    <label>Rol
+      <select name="rol">
+        <option value="operador">Operador (solo ventas)</option>
+        <option value="socio">Socio (línea Clásicos Urbanos)</option>
+      </select>
+    </label>
+    <button type="submit" class="btn-primary">Crear usuario</button>
   </form>
   <p class="hint">La contraseña debe tener al menos 8 caracteres.</p>
 </div>

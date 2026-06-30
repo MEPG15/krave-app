@@ -51,3 +51,14 @@ SECRET_KEY = _load_secret_key()
 
 # Reglas mínimas de seguridad de credenciales.
 MIN_PASSWORD_LENGTH = 8
+
+# --- Caja Menor (Sprint 4) ---------------------------------------------------
+# Fondo físico rotatorio independiente operado por el Socio.
+CAJA_MENOR_SALDO_INICIAL = 100_000.0  # COP
+CAJA_MENOR_UMBRAL_ALERTA = 10_000.0   # COP: por debajo o igual dispara alerta.
+
+# Carpeta para comprobantes subidos (fuera de git, dentro de instance/).
+COMPROBANTES_DIR = INSTANCE_DIR / "comprobantes"
+COMPROBANTES_DIR.mkdir(exist_ok=True)
+# Extensiones permitidas para comprobantes (foto o PDF).
+COMPROBANTES_EXT = {".jpg", ".jpeg", ".png", ".webp", ".pdf"}

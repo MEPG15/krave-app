@@ -13,7 +13,7 @@ from . import config
 from .database import SessionLocal, engine
 from .dependencies import NotAuthenticated, NotAuthorized
 from .models import Base, RoleEnum, Usuario
-from .routers import admin, auth, operador, setup
+from .routers import admin, auth, caja, operador, setup, socio
 from .web import flash
 
 app = FastAPI(title="Krave", version="0.1.0")
@@ -62,7 +62,17 @@ async def _handle_not_authenticated(request: Request, _exc: NotAuthenticated):
 @app.exception_handler(NotAuthorized)
 async def _handle_not_authorized(request: Request, _exc: NotAuthorized):
     flash(request, "No tienes permisos para acceder a esa sección.", "error")
-    return RedirectResponse("/operador", status_code=303)
+    # La raíz reenvía a cada usuario al panel que le corresponde por su rol.
+    return RedirectResponse("/", status_code=303)
+
+
+def _home_para(role: RoleEnum) -> str:
+    """Devuelve el panel de inicio según el rol."""
+    if role == RoleEnum.SUPERADMIN:
+        return "/admin"
+    if role == RoleEnum.SOCIO:
+        return "/socio"
+    return "/operador"
 
 
 def _superadmin_exists() -> bool:
@@ -88,8 +98,7 @@ def root(request: Request):
         user = db.get(Usuario, user_id) if user_id else None
         if user is None or not user.is_active:
             return RedirectResponse("/login", status_code=303)
-        target = "/admin" if user.role == RoleEnum.SUPERADMIN else "/operador"
-        return RedirectResponse(target, status_code=303)
+        return RedirectResponse(_home_para(user.role), status_code=303)
     finally:
         db.close()
 
@@ -99,3 +108,5 @@ app.include_router(auth.router)
 app.include_router(setup.router)
 app.include_router(admin.router)
 app.include_router(operador.router)
+app.include_router(socio.router)
+app.include_router(caja.router)

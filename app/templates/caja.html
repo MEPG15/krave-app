@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Caja Menor · Krave{% endblock %}
+{% block content %}
+<h1>Caja Menor</h1>
+<p class="muted">Fondo físico rotatorio independiente de las ventas. Los egresos
+se cargan a la línea <strong>Barril</strong>.</p>
+
+{% if alerta %}
+<div class="alert-banner">
+  ⚠️ <strong>Saldo bajo:</strong> la caja menor está en o por debajo de
+  ${{ "%.2f"|format(umbral) }}. Requiere reposición.
+</div>
+{% endif %}
+
+<div class="grid">
+  <div class="card stat {{ 'neg' if alerta else '' }}">
+    <span class="num">${{ "%.2f"|format(saldo) }}</span>Saldo actual
+  </div>
+</div>
+
+<div class="card">
+  <h2>Registrar egreso</h2>
+  <form method="post" action="/caja/egreso" class="row-form">
+    <label>Monto
+      <input type="text" inputmode="decimal" name="monto" required placeholder="0">
+    </label>
+    <label class="grow">Concepto
+      <input name="concepto" placeholder="Ej: compra urgente de bollos">
+    </label>
+    <button type="submit" class="btn-primary">Registrar egreso</button>
+  </form>
+</div>
+
+{% if user.role.value == 'superadmin' %}
+<div class="card">
+  <h2>Reponer caja menor</h2>
+  <form method="post" action="/caja/reponer" class="row-form" enctype="multipart/form-data">
+    <label>Monto a recargar
+      <input type="text" inputmode="decimal" name="monto" required placeholder="0">
+    </label>
+    <label class="grow">Concepto
+      <input name="concepto" placeholder="Reposición del fondo">
+    </label>
+    <label class="grow">Enlace del comprobante (opcional)
+      <input name="comprobante_url" placeholder="https://...">
+    </label>
+    <label>Foto/PDF del comprobante (opcional)
+      <input type="file" name="comprobante" accept=".jpg,.jpeg,.png,.webp,.pdf">
+    </label>
+    <button type="submit" class="btn-primary">Reponer</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Movimientos</h2>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Concepto</th><th>Comprobante</th><th>Registró</th></tr>
+    </thead>
+    <tbody>
+      {% for m in movimientos %}
+        <tr>
+          <td>{{ m.created_at.strftime('%d/%m/%Y %H:%M') if m.created_at else '' }}</td>
+          <td>
+            {% if m.tipo == 'egreso' %}<span class="tag tag-inactivo">Egreso</span>
+            {% elif m.tipo == 'reposicion' %}<span class="tag tag-operador">Reposición</span>
+            {% else %}<span class="tag tag-superadmin">Apertura</span>{% endif %}
+          </td>
+          <td class="{{ 'neg' if m.tipo == 'egreso' else 'pos' }}">
+            {{ '-' if m.tipo == 'egreso' else '+' }}${{ "%.2f"|format(m.monto) }}
+          </td>
+          <td>{{ m.concepto or '—' }}</td>
+          <td>
+            {% if m.comprobante_archivo %}<a href="/caja/comprobante/{{ m.id }}" target="_blank">Ver archivo</a>
+            {% elif m.comprobante_url %}<a href="{{ m.comprobante_url }}" target="_blank" rel="noopener">Ver enlace</a>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ m.usuario.username if m.usuario else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">Sin movimientos.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 {% block title %}Compras · Krave{% endblock %}
 {% block content %}
 <h1>Compras registradas</h1>
-<p><a class="btn-primary" href="/admin/compras/nueva">+ Nueva compra</a></p>
+<p><a class="btn-primary" href="{{ '/socio/compras/nueva' if socio else '/admin/compras/nueva' }}">+ Nueva compra</a></p>
 
 <div class="card">
   <table>

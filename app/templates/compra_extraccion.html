@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Revisar compra · Krave{% endblock %}
 {% block content %}
-<p><a class="btn-ghost" href="/admin/compras/nueva">← Nueva compra</a></p>
+<p><a class="btn-ghost" href="{{ accion_nueva }}">← Nueva compra</a></p>
 <h1>Revisar y confirmar compra</h1>
 <p class="muted">Revisa el mapeo de la IA a tus insumos y corrige lo que haga falta.
 Al guardar se recalculan los costos: promedio ponderado (medibles) y merma por
@@ -14,7 +14,7 @@ plato (inmedibles).</p>
 </div>
 {% endif %}
 
-<form method="post" action="/admin/compras/confirmar">
+<form method="post" action="{{ accion_confirmar }}">
   <input type="hidden" name="texto_original" value="{{ texto }}">
 
   <div class="card">

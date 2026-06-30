@@ -18,6 +18,13 @@
     <label>Stock teórico
       <input type="text" inputmode="decimal" name="stock_teorico" value="0" placeholder="0">
     </label>
+    <label>Propiedad
+      <select name="propiedad">
+        <option value="superadmin">SuperAdmin</option>
+        <option value="socio">Socio (Clásicos Urbanos)</option>
+        <option value="compartido">Compartido (50/50)</option>
+      </select>
+    </label>
     <label class="check">
       <input type="checkbox" name="es_medible" checked> Es medible (se descuenta por gramaje según receta)
     </label>
@@ -30,7 +37,7 @@
 <div class="card">
   <table>
     <thead>
-      <tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Tipo</th><th>Stock actual</th><th>Stock teórico</th><th>Costo unit. (CPP)</th></tr>
+      <tr><th>ID</th><th>Nombre</th><th>Unidad</th><th>Tipo</th><th>Propiedad</th><th>Stock actual</th><th>Stock teórico</th><th>Costo unit. (CPP)</th></tr>
     </thead>
     <tbody>
       {% for i in insumos %}
@@ -42,12 +49,13 @@
             {% if i.es_medible %}<span class="tag tag-operador">Medible</span>
             {% else %}<span class="tag tag-superadmin">Inmedible</span>{% endif %}
           </td>
+          <td>{{ i.propiedad.value }}</td>
           <td>{{ i.stock_actual }}</td>
           <td>{{ i.stock_teorico }}</td>
           <td>{{ "%.4f"|format(i.costo_unitario) }}</td>
         </tr>
       {% else %}
-        <tr><td colspan="7" class="muted">Aún no hay insumos registrados.</td></tr>
+        <tr><td colspan="8" class="muted">Aún no hay insumos registrados.</td></tr>
       {% endfor %}
     </tbody>
   </table>

@@ -18,7 +18,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..dependencies import require_user
+from ..dependencies import require_ventas
 from ..llm import extraer_pedido
 from ..models import Producto, Usuario, Venta, VentaItem
 from ..utils import parse_decimal
@@ -31,7 +31,7 @@ router = APIRouter(prefix="/operador")
 @router.get("")
 def operador_dashboard(
     request: Request,
-    user: Usuario = Depends(require_user),
+    user: Usuario = Depends(require_ventas),
 ):
     return render(request, "operador_dashboard.html", user=user)
 
@@ -66,7 +66,7 @@ def _match_producto_id(nombre: str, productos: List[Producto]) -> Optional[int]:
 def ventas_list(
     request: Request,
     db: Session = Depends(get_db),
-    user: Usuario = Depends(require_user),
+    user: Usuario = Depends(require_ventas),
 ):
     ventas = db.query(Venta).order_by(Venta.created_at.desc()).limit(50).all()
     return render(request, "ventas_list.html", user=user, ventas=ventas)
@@ -76,7 +76,7 @@ def ventas_list(
 @router.get("/ventas/nueva")
 def venta_nueva(
     request: Request,
-    user: Usuario = Depends(require_user),
+    user: Usuario = Depends(require_ventas),
 ):
     return render(request, "venta_nueva.html", user=user)
 
@@ -87,7 +87,7 @@ def venta_extraer(
     request: Request,
     texto: str = Form(...),
     db: Session = Depends(get_db),
-    user: Usuario = Depends(require_user),
+    user: Usuario = Depends(require_ventas),
 ):
     texto = texto.strip()
     if not texto:
@@ -135,7 +135,7 @@ def venta_confirmar(
     producto_id: List[str] = Form(default=[]),
     cantidad: List[str] = Form(default=[]),
     db: Session = Depends(get_db),
-    user: Usuario = Depends(require_user),
+    user: Usuario = Depends(require_ventas),
 ):
     # Reconstruimos las líneas válidas (producto seleccionado + cantidad > 0).
     lineas = []

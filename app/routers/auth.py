@@ -39,7 +39,12 @@ def login(
 
     request.session.clear()
     request.session["user_id"] = user.id
-    target = "/admin" if user.role == RoleEnum.SUPERADMIN else "/operador"
+    if user.role == RoleEnum.SUPERADMIN:
+        target = "/admin"
+    elif user.role == RoleEnum.SOCIO:
+        target = "/socio"
+    else:
+        target = "/operador"
     return RedirectResponse(target, status_code=303)
 
 

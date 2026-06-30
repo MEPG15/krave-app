@@ -14,7 +14,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import costos
+from .. import costos, finanzas
 from ..config import MIN_PASSWORD_LENGTH
 from ..database import get_db
 from ..dependencies import require_superadmin
@@ -25,6 +25,7 @@ from ..models import (
     Insumo,
     LoteInmedible,
     Producto,
+    PropiedadEnum,
     Receta,
     RoleEnum,
     Usuario,
@@ -44,6 +45,7 @@ def dashboard(
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
 ):
+    finanzas.asegurar_apertura(db)
     return render(
         request,
         "admin_dashboard.html",
@@ -51,6 +53,8 @@ def dashboard(
         n_insumos=db.query(Insumo).count(),
         n_productos=db.query(Producto).count(),
         n_operadores=db.query(Usuario).filter(Usuario.role == RoleEnum.OPERADOR).count(),
+        saldo_caja=finanzas.saldo_caja(db),
+        caja_alerta=finanzas.caja_en_alerta(db),
     )
 
 
@@ -73,6 +77,7 @@ def crear_insumo(
     stock_actual: str = Form("0"),
     stock_teorico: str = Form("0"),
     es_medible: Optional[str] = Form(None),
+    propiedad: str = Form("superadmin"),
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
 ):
@@ -82,6 +87,11 @@ def crear_insumo(
         flash(request, "Nombre y unidad de medida son obligatorios.", "error")
         return RedirectResponse("/admin/insumos", status_code=303)
 
+    try:
+        propiedad_val = PropiedadEnum(propiedad)
+    except ValueError:
+        propiedad_val = PropiedadEnum.SUPERADMIN
+
     db.add(
         Insumo(
             nombre=nombre,
@@ -90,6 +100,7 @@ def crear_insumo(
             stock_teorico=max(0.0, parse_decimal(stock_teorico)),
             # Checkbox: presente ("on") => medible; ausente => inmedible.
             es_medible=es_medible is not None,
+            propiedad=propiedad_val,
         )
     )
     try:
@@ -276,14 +287,18 @@ def usuarios_view(
 
 
 @router.post("/usuarios")
-def crear_operador(
+def crear_usuario(
     request: Request,
     username: str = Form(...),
     password: str = Form(...),
+    rol: str = Form("operador"),
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
 ):
     username = username.strip().lower()
+    # Solo se pueden crear cuentas de Socio u Operador (el SuperAdmin es único).
+    rol_val = RoleEnum.SOCIO if rol == "socio" else RoleEnum.OPERADOR
+
     errors = []
     if len(username) < 3:
         errors.append("El usuario debe tener al menos 3 caracteres.")
@@ -300,12 +315,12 @@ def crear_operador(
         Usuario(
             username=username,
             password_hash=hash_password(password),
-            role=RoleEnum.OPERADOR,
+            role=rol_val,
             is_active=True,
         )
     )
     db.commit()
-    flash(request, f"Operador «{username}» creado.", "success")
+    flash(request, f"Usuario «{username}» ({rol_val.value}) creado.", "success")
     return RedirectResponse("/admin/usuarios", status_code=303)
 
 
@@ -325,7 +340,13 @@ def compra_nueva(
     request: Request,
     user: Usuario = Depends(require_superadmin),
 ):
-    return render(request, "compra_nueva.html", user=user)
+    return render(
+        request,
+        "compra_nueva.html",
+        user=user,
+        titulo="Registrar compra",
+        accion_extraer="/admin/compras/extraer",
+    )
 
 
 @router.post("/compras/extraer")
@@ -371,6 +392,8 @@ def compra_extraer(
         insumos=insumos,
         filas=filas,
         texto=texto,
+        accion_nueva="/admin/compras/nueva",
+        accion_confirmar="/admin/compras/confirmar",
     )
 
 
@@ -402,41 +425,11 @@ def compra_confirmar(
         flash(request, "Agrega al menos un insumo válido a la compra.", "error")
         return RedirectResponse("/admin/compras/nueva", status_code=303)
 
-    compra = Compra(
-        texto_original=texto_original.strip() or None,
-        usuario_id=user.id,
-        total=0.0,
-    )
-    db.add(compra)
-    db.flush()
-
-    total = 0.0
-    for insumo, cantidad_val, costo_val in lineas:
-        costo_unit = costo_val / cantidad_val if cantidad_val else 0.0
-        db.add(
-            CompraItem(
-                compra_id=compra.id,
-                insumo_id=insumo.id,
-                cantidad=cantidad_val,
-                costo_total=costo_val,
-                costo_unitario=costo_unit,
-            )
-        )
-        total += costo_val
-
-        if insumo.es_medible:
-            # Recalcula el costo promedio ponderado e ingresa stock.
-            costos.aplicar_compra_medible(insumo, cantidad_val, costo_val)
-        else:
-            # Inmedible: abre un nuevo lote para el cálculo de merma por plato.
-            costos.registrar_lote_inmedible(db, insumo, costo_val)
-
-    compra.total = total
-    db.commit()
+    compra = finanzas.procesar_compra(db, user.id, texto_original, lineas)
 
     flash(
         request,
-        f"Compra registrada (total ${total:.2f}). Costos actualizados.",
+        f"Compra registrada (total ${compra.total:.2f}). Costos actualizados.",
         "success",
     )
     return RedirectResponse("/admin/compras", status_code=303)
@@ -514,4 +507,5 @@ def costos_view(
         filas_productos=filas_productos,
         filas_inmedibles=filas_inmedibles,
         merma_total=merma_total,
+        gastos_linea=finanzas.gastos_por_linea(db),
     )

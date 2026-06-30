@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Mi línea · Krave{% endblock %}
+{% block content %}
+<h1>Línea Clásicos Urbanos</h1>
+<p class="muted">Bienvenido, {{ user.username }}. Este es el panel de tu línea.</p>
+
+<div class="grid">
+  <div class="card stat">
+    <span class="num">${{ "%.0f"|format(gasto_linea) }}</span>Gastos de mi línea
+  </div>
+  <a class="card stat" href="/caja">
+    <span class="num">${{ "%.0f"|format(saldo_caja) }}</span>Caja Menor
+  </a>
+  <a class="card stat" href="/socio/compras/nueva"><span class="num">＋</span>Registrar compra</a>
+</div>
+
+<div class="card">
+  <h2>¿Qué puedes hacer?</h2>
+  <ul>
+    <li>Registrar <a href="/socio/compras/nueva">compras de tus insumos</a> (línea Clásicos Urbanos).</li>
+    <li>Operar la <a href="/caja">Caja Menor</a>: registrar egresos del fondo (línea Barril).</li>
+  </ul>
+</div>
+{% endblock %}

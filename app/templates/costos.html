@@ -11,6 +11,20 @@ costo promedio ponderado de los insumos medibles más la merma de los inmedibles
 </div>
 
 <div class="card">
+  <h2>Gastos acumulados por línea</h2>
+  <table>
+    <thead><tr><th>Línea</th><th>Gasto acumulado</th></tr></thead>
+    <tbody>
+      {% for atribucion, total in gastos_linea.items() %}
+        <tr><td>{{ atribucion.value }}</td><td>${{ "%.2f"|format(total) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="hint">Las compras de insumos <strong>compartidos</strong> se dividen
+    50/50 entre SuperAdmin y Clásicos Urbanos. Los egresos de caja menor cargan a Barril.</p>
+</div>
+
+<div class="card">
   <h2>Productos</h2>
   <table>
     <thead>
