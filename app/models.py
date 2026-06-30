@@ -66,6 +66,11 @@ class Insumo(Base):
     unidad_medida = Column(String(20), nullable=False)  # kg, g, L, ml, unidad...
     stock_actual = Column(Float, nullable=False, default=0.0)
     stock_teorico = Column(Float, nullable=False, default=0.0)
+    # Costo promedio ponderado por unidad de medida (Sprint 3).
+    costo_unitario = Column(Float, nullable=False, default=0.0)
+    # Medible (se descuenta por gramaje según receta) vs inmedible (sal, aderezos:
+    # su costo se reparte como "merma por plato"). Sprint 3.
+    es_medible = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime(timezone=True), default=_utcnow)
 
     # Una eliminación de insumo está bloqueada si forma parte de alguna receta
@@ -156,3 +161,63 @@ class VentaItem(Base):
 
     venta = relationship("Venta", back_populates="items")
     producto = relationship("Producto")
+
+
+class Compra(Base):
+    """Compra de insumos registrada por el SuperAdmin (Sprint 3)."""
+
+    __tablename__ = "compras"
+
+    id = Column(Integer, primary_key=True)
+    texto_original = Column(Text, nullable=True)  # Compra en lenguaje natural.
+    total = Column(Float, nullable=False, default=0.0)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_utcnow)
+
+    usuario = relationship("Usuario")
+    items = relationship(
+        "CompraItem",
+        back_populates="compra",
+        cascade="all, delete-orphan",
+    )
+
+
+class CompraItem(Base):
+    """Línea de compra: insumo, cantidad y costo total de esa cantidad."""
+
+    __tablename__ = "compra_items"
+
+    id = Column(Integer, primary_key=True)
+    compra_id = Column(
+        Integer, ForeignKey("compras.id", ondelete="CASCADE"), nullable=False
+    )
+    insumo_id = Column(Integer, ForeignKey("insumos.id"), nullable=False)
+    cantidad = Column(Float, nullable=False)
+    costo_total = Column(Float, nullable=False, default=0.0)
+    # Costo unitario de ESTA compra (costo_total / cantidad), como snapshot.
+    costo_unitario = Column(Float, nullable=False, default=0.0)
+
+    compra = relationship("Compra", back_populates="items")
+    insumo = relationship("Insumo")
+
+
+class LoteInmedible(Base):
+    """Lote de un insumo inmedible (sal, aderezos…) para el cálculo de merma.
+
+    Cada vez que se compra un inmedible se abre un lote. Al agotarse o
+    recomprarse, el lote se cierra y su costo se divide entre los platos
+    vendidos durante el periodo, generando el ``costo_merma_por_plato``.
+    """
+
+    __tablename__ = "lotes_inmedibles"
+
+    id = Column(Integer, primary_key=True)
+    insumo_id = Column(Integer, ForeignKey("insumos.id"), nullable=False)
+    costo = Column(Float, nullable=False, default=0.0)
+    fecha_inicio = Column(DateTime(timezone=True), default=_utcnow)
+    fecha_fin = Column(DateTime(timezone=True), nullable=True)
+    platos_periodo = Column(Float, nullable=True)  # Platos vendidos en el periodo.
+    costo_merma_por_plato = Column(Float, nullable=True)  # costo / platos_periodo.
+    activo = Column(Boolean, nullable=False, default=True)
+
+    insumo = relationship("Insumo")

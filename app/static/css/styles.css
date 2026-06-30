@@ -107,6 +107,16 @@ th { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-s
 .tag { font-size: .72rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; }
 .tag-superadmin { background: #fff0e9; color: var(--brand-dark); }
 .tag-operador { background: #eef2f7; color: #34506b; }
+.tag-inactivo { background: #f1ede9; color: var(--muted); }
+
+/* Acciones en celdas de tabla (botones/forms en línea) */
+.acciones { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.acciones form { display: inline; }
+td form { margin: 0; }
+label.check { flex-direction: row; align-items: center; gap: .45rem; font-weight: 600; }
+label.check input { min-width: 0; }
+.pos { color: var(--ok); font-weight: 700; }
+.neg { color: var(--danger); font-weight: 700; }
 .steps { padding-left: 1.2rem; }
 .steps li { margin-bottom: .4rem; }
 .steps a { color: var(--brand); }

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nueva compra · Krave{% endblock %}
+{% block content %}
+<h1>Registrar compra</h1>
+<p class="muted">Pega la compra en lenguaje natural. La IA la interpretará y la
+mapeará a tus insumos; luego podrás revisar y corregir antes de guardar.</p>
+
+<div class="card">
+  <form method="post" action="/admin/compras/extraer">
+    <label>Compra (lenguaje natural)
+      <textarea name="texto" rows="5" required
+        placeholder="Ej:&#10;Bandejas J-1 x 200 unidades 86800&#10;Sal x 3000 gramos 7500"></textarea>
+    </label>
+    <button type="submit" class="btn-primary">Interpretar compra</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Revisar compra · Krave{% endblock %}
+{% block content %}
+<p><a class="btn-ghost" href="/admin/compras/nueva">← Nueva compra</a></p>
+<h1>Revisar y confirmar compra</h1>
+<p class="muted">Revisa el mapeo de la IA a tus insumos y corrige lo que haga falta.
+Al guardar se recalculan los costos: promedio ponderado (medibles) y merma por
+plato (inmedibles).</p>
+
+{% if texto %}
+<div class="card">
+  <h2>Compra original</h2>
+  <p class="pedido-original">{{ texto }}</p>
+</div>
+{% endif %}
+
+<form method="post" action="/admin/compras/confirmar">
+  <input type="hidden" name="texto_original" value="{{ texto }}">
+
+  <div class="card">
+    <h2>Insumos comprados</h2>
+    <table>
+      <thead>
+        <tr><th>Insumo</th><th>Cantidad</th><th>Unidad</th><th>Costo total</th><th></th></tr>
+      </thead>
+      <tbody id="filas-venta">
+        {% for fila in filas %}
+        <tr>
+          <td>
+            <select name="insumo_id">
+              <option value="">— Selecciona —</option>
+              {% for i in insumos %}
+                <option value="{{ i.id }}" {% if i.id == fila.insumo_id %}selected{% endif %}>
+                  {{ i.nombre }} ({{ i.unidad_medida }}){% if not i.es_medible %} · inmedible{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+            {% if fila.detectado %}<small class="muted">IA: «{{ fila.detectado }}»</small>{% endif %}
+          </td>
+          <td><input type="text" inputmode="decimal" name="cantidad" value="{{ fila.cantidad }}"></td>
+          <td><input type="text" name="unidad" value="{{ fila.unidad }}" placeholder="unidad, gramos..."></td>
+          <td><input type="text" inputmode="decimal" name="costo_total" value="{{ fila.costo_total }}"></td>
+          <td><button type="button" class="btn-danger quitar-fila">Quitar</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><button type="button" id="add-fila" class="btn-ghost">+ Agregar insumo</button></p>
+  </div>
+
+  <button type="submit" class="btn-primary">Confirmar y Guardar</button>
+</form>
+
+<template id="fila-template">
+  <tr>
+    <td>
+      <select name="insumo_id">
+        <option value="">— Selecciona —</option>
+        {% for i in insumos %}
+          <option value="{{ i.id }}">{{ i.nombre }} ({{ i.unidad_medida }}){% if not i.es_medible %} · inmedible{% endif %}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td><input type="text" inputmode="decimal" name="cantidad" value=""></td>
+    <td><input type="text" name="unidad" value=""></td>
+    <td><input type="text" inputmode="decimal" name="costo_total" value=""></td>
+    <td><button type="button" class="btn-danger quitar-fila">Quitar</button></td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ventas.js"></script>
+{% endblock %}

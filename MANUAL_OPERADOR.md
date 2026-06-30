@@ -84,6 +84,44 @@ productos los define el SuperAdministrador: tú no puedes modificarlos.
 
 ---
 
+## 3. (Solo SuperAdministrador) Registro de compras y costos
+
+> Esta sección **no aplica al Operador**: la realiza el SuperAdministrador. Se
+> documenta aquí para tener un único manual de referencia.
+
+### Registrar una compra en lenguaje natural
+
+1. Entra a **Compras → Nueva compra**.
+2. Pega la compra tal como la anotaste. Ejemplo:
+
+   > *Bandejas J-1 x 200 unidades 86800*
+   > *Sal x 3000 gramos 7500*
+
+3. Pulsa **Interpretar compra**. La IA (Google Gemini) mapea cada término a un
+   insumo del maestro (por ejemplo, *Bandejas J-1* → *Empaque P-1*) y detecta la
+   cantidad, la unidad y el costo total.
+4. **Revisa y corrige** cada fila con los desplegables (igual que en ventas) y
+   pulsa **Confirmar y Guardar**.
+
+> Si no hay clave de IA configurada en `.env`, verás un aviso y podrás cargar la
+> compra a mano con **+ Agregar insumo**.
+
+### Cómo se actualizan los costos
+
+- **Insumos medibles** (se descuentan por receta): al comprar, el sistema
+  recalcula el **costo promedio ponderado** del insumo, mezclando el stock
+  previo con la nueva compra. Así el costo de los platos se actualiza solo.
+- **Insumos inmedibles** (sal, aderezos): no se miden por gramaje. Cada compra
+  abre un **lote**; cuando el insumo se agota o se recompra, su costo se divide
+  entre los **platos vendidos** durante ese periodo, generando un **Costo de
+  Merma por Plato**.
+
+En **Costos** verás el costo de producción real de cada plato (receta + merma) y
+su margen. Para cerrar manualmente el lote de un inmedible agotado, usa el botón
+**Marcar agotado**.
+
+---
+
 ## Alcance del rol Operador
 
 Como Operador tendrás acceso a las operaciones diarias:

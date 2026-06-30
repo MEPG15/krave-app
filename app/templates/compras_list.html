@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Compras · Krave{% endblock %}
+{% block content %}
+<h1>Compras registradas</h1>
+<p><a class="btn-primary" href="/admin/compras/nueva">+ Nueva compra</a></p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Insumos</th><th>Total</th><th>Registró</th></tr>
+    </thead>
+    <tbody>
+      {% for c in compras %}
+        <tr>
+          <td>{{ c.created_at.strftime('%d/%m/%Y %H:%M') if c.created_at else '' }}</td>
+          <td>
+            {% for it in c.items %}
+              {{ it.insumo.nombre }} ({{ it.cantidad }}){% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>{{ "%.2f"|format(c.total) }}</td>
+          <td>{{ c.usuario.username if c.usuario else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">Aún no hay compras registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

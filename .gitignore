@@ -14,7 +14,10 @@ instance/
 *.db
 *.sqlite3
 .secret_key
+# Variables de entorno locales: se ignora todo .env* salvo el ejemplo.
 .env
+.env.*
+!.env.example
 
 # Sistema operativo / editores
 .DS_Store

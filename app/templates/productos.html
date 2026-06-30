@@ -22,7 +22,7 @@
 <div class="card">
   <table>
     <thead>
-      <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Ingredientes</th><th></th></tr>
+      <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Ingredientes</th><th>Estado</th><th>Acciones</th></tr>
     </thead>
     <tbody>
       {% for p in productos %}
@@ -31,10 +31,26 @@
           <td>{{ p.nombre }}</td>
           <td>{{ "%.2f"|format(p.precio_venta) }}</td>
           <td>{{ p.receta_items | length }}</td>
-          <td><a class="btn-ghost" href="/admin/productos/{{ p.id }}/receta">Receta</a></td>
+          <td>
+            {% if p.activo %}<span class="tag tag-operador">Activo</span>
+            {% else %}<span class="tag tag-inactivo">Deshabilitado</span>{% endif %}
+          </td>
+          <td class="acciones">
+            <a class="btn-ghost" href="/admin/productos/{{ p.id }}/receta">Receta</a>
+            {% if p.activo %}
+              <form method="post" action="/admin/productos/{{ p.id }}/eliminar"
+                    data-confirm="¿Eliminar «{{ p.nombre }}»? Si tiene ventas, se deshabilitará en vez de borrarse.">
+                <button type="submit" class="btn-danger">Eliminar</button>
+              </form>
+            {% else %}
+              <form method="post" action="/admin/productos/{{ p.id }}/reactivar">
+                <button type="submit" class="btn-ghost">Reactivar</button>
+              </form>
+            {% endif %}
+          </td>
         </tr>
       {% else %}
-        <tr><td colspan="5" class="muted">Aún no hay productos registrados.</td></tr>
+        <tr><td colspan="6" class="muted">Aún no hay productos registrados.</td></tr>
       {% endfor %}
     </tbody>
   </table>

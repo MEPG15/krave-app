@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Costos · Krave{% endblock %}
+{% block content %}
+<h1>Costos y márgenes</h1>
+<p class="muted">Costo de producción real por plato, calculado dinámicamente con el
+costo promedio ponderado de los insumos medibles más la merma de los inmedibles.</p>
+
+<div class="card">
+  <p><strong>Merma por plato (inmedibles):</strong> ${{ "%.4f"|format(merma_total) }}
+  <span class="muted">— se suma al costo de cada producto.</span></p>
+</div>
+
+<div class="card">
+  <h2>Productos</h2>
+  <table>
+    <thead>
+      <tr><th>Producto</th><th>Costo receta</th><th>+ Merma</th><th>Costo total</th><th>Precio</th><th>Margen</th></tr>
+    </thead>
+    <tbody>
+      {% for f in filas_productos %}
+        <tr>
+          <td>{{ f.producto.nombre }}</td>
+          <td>${{ "%.2f"|format(f.costo_receta) }}</td>
+          <td>${{ "%.4f"|format(merma_total) }}</td>
+          <td>${{ "%.2f"|format(f.costo_total) }}</td>
+          <td>${{ "%.2f"|format(f.producto.precio_venta) }}</td>
+          <td class="{{ 'pos' if f.margen >= 0 else 'neg' }}">${{ "%.2f"|format(f.margen) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No hay productos.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Insumos inmedibles — merma por plato</h2>
+  <table>
+    <thead>
+      <tr><th>Insumo</th><th>Merma por plato</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for f in filas_inmedibles %}
+        <tr>
+          <td>{{ f.insumo.nombre }}</td>
+          <td>${{ "%.4f"|format(f.merma) }}</td>
+          <td>
+            <form method="post" action="/admin/insumos/{{ f.insumo.id }}/agotar"
+                  data-confirm="¿Marcar «{{ f.insumo.nombre }}» como agotado y cerrar su lote actual?">
+              <button type="submit" class="btn-ghost">Marcar agotado</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">No hay insumos inmedibles. Crea uno desde
+          <a href="/admin/insumos">Insumos</a> (desmarcando «Es medible»).</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

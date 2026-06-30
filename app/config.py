@@ -10,7 +10,13 @@ import os
 import secrets
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carga variables del archivo .env local (GEMINI_API_KEY, etc.) si existe.
+load_dotenv(BASE_DIR / ".env")
+
 INSTANCE_DIR = BASE_DIR / "instance"
 INSTANCE_DIR.mkdir(exist_ok=True)
 

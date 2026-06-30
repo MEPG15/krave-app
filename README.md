@@ -32,14 +32,34 @@ comidas **Krave**.
 
 - `ventas` / `venta_items` — registro de ventas del operador.
 - **Traductor NLP** ([app/llm.py](app/llm.py)): interpreta pedidos en lenguaje
-  natural (copiados de WhatsApp) con Claude y extrae canal, método de pago y
-  productos con cantidades. El operador valida/corrige antes de guardar.
+  natural (copiados de WhatsApp) y extrae canal, método de pago y productos con
+  cantidades. El operador valida/corrige antes de guardar.
 - Al confirmar, se **descuenta el inventario teórico** de los insumos según la
   receta de cada producto vendido.
 
-Configura `ANTHROPIC_API_KEY` para habilitar el traductor (opcional:
-`KRAVE_LLM_MODEL`, por defecto `claude-opus-4-8`). Sin la clave, la app sigue
-funcionando: el operador carga el pedido manualmente.
+## Módulo de compras y costos (Sprint 3)
+
+- `compras` / `compra_items` y `lotes_inmedibles`.
+- **Compras por NLP**: el SuperAdmin pega la compra en lenguaje natural; la IA
+  mapea los términos a los insumos reales del maestro.
+- **Costo Promedio Ponderado**: al comprar un insumo medible se recalcula su
+  costo promedio, actualizando dinámicamente el costo de producción de los platos.
+- **Insumos inmedibles** (sal, aderezos): su costo de lote se reparte entre los
+  platos vendidos del periodo → **Costo de Merma por Plato** (ver [app/costos.py](app/costos.py)).
+- Reporte en **/admin/costos**: costo real y margen por producto.
+
+## Traductor NLP (Google Gemini, gratuito)
+
+El traductor usa **Google Gemini** (`gemini-1.5-flash`) vía `google-generativeai`.
+La clave se lee de un archivo `.env` local con `python-dotenv`:
+
+```
+GEMINI_API_KEY=tu-api-key
+```
+
+Copia [.env.example](.env.example) como `.env` y completa tu clave. El `.env`
+está en `.gitignore` (no se sube). Sin clave, la app sigue funcionando: el
+usuario carga ventas/compras manualmente (degradación segura).
 
 ## Puesta en marcha (Windows / PowerShell)
 
