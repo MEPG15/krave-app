@@ -28,6 +28,19 @@ comidas **Krave**.
 - `productos` — productos/platos finales que se venden.
 - `recetas` — relación N:M Producto↔Insumo con la cantidad por unidad.
 
+## Módulo de ventas (Sprint 2)
+
+- `ventas` / `venta_items` — registro de ventas del operador.
+- **Traductor NLP** ([app/llm.py](app/llm.py)): interpreta pedidos en lenguaje
+  natural (copiados de WhatsApp) con Claude y extrae canal, método de pago y
+  productos con cantidades. El operador valida/corrige antes de guardar.
+- Al confirmar, se **descuenta el inventario teórico** de los insumos según la
+  receta de cada producto vendido.
+
+Configura `ANTHROPIC_API_KEY` para habilitar el traductor (opcional:
+`KRAVE_LLM_MODEL`, por defecto `claude-opus-4-8`). Sin la clave, la app sigue
+funcionando: el operador carga el pedido manualmente.
+
 ## Puesta en marcha (Windows / PowerShell)
 
 ```powershell

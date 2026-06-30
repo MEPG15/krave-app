@@ -24,6 +24,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import declarative_base, relationship
@@ -112,3 +113,46 @@ class Receta(Base):
 
     producto = relationship("Producto", back_populates="receta_items")
     insumo = relationship("Insumo", back_populates="recetas")
+
+
+class Venta(Base):
+    """Una venta registrada por un usuario (Sprint 2 — Módulo de Ventas).
+
+    Guarda el canal, el método de pago, el texto original del pedido (tal como
+    llegó por WhatsApp) y el total calculado. Sus líneas (``items``) descuentan
+    el inventario teórico de los insumos según la receta de cada producto.
+    """
+
+    __tablename__ = "ventas"
+
+    id = Column(Integer, primary_key=True)
+    canal = Column(String(40), nullable=True)
+    metodo_pago = Column(String(40), nullable=True)
+    texto_original = Column(Text, nullable=True)  # Pedido en lenguaje natural.
+    total = Column(Float, nullable=False, default=0.0)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_utcnow)
+
+    usuario = relationship("Usuario")
+    items = relationship(
+        "VentaItem",
+        back_populates="venta",
+        cascade="all, delete-orphan",
+    )
+
+
+class VentaItem(Base):
+    """Línea de venta: un producto con su cantidad y precio unitario fijado."""
+
+    __tablename__ = "venta_items"
+
+    id = Column(Integer, primary_key=True)
+    venta_id = Column(
+        Integer, ForeignKey("ventas.id", ondelete="CASCADE"), nullable=False
+    )
+    producto_id = Column(Integer, ForeignKey("productos.id"), nullable=False)
+    cantidad = Column(Float, nullable=False)
+    precio_unitario = Column(Float, nullable=False, default=0.0)  # Snapshot al vender.
+
+    venta = relationship("Venta", back_populates="items")
+    producto = relationship("Producto")

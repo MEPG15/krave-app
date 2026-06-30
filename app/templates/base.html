@@ -16,8 +16,11 @@
         <a href="/admin/insumos">Insumos</a>
         <a href="/admin/productos">Productos</a>
         <a href="/admin/usuarios">Usuarios</a>
+        <a href="/operador/ventas">Ventas</a>
       {% else %}
         <a href="/operador">Inicio</a>
+        <a href="/operador/ventas/nueva">Nueva venta</a>
+        <a href="/operador/ventas">Ventas</a>
       {% endif %}
       <span class="user">{{ user.username }} · {{ user.role.value }}</span>
       <a class="btn-ghost" href="/logout">Salir</a>
@@ -33,5 +36,6 @@
   </main>
 
   <footer class="footer">Krave · v0.1.0 — entorno de desarrollo</footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

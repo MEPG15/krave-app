@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Ventas · Krave{% endblock %}
+{% block content %}
+<h1>Ventas registradas</h1>
+<p><a class="btn-primary" href="/operador/ventas/nueva">+ Nueva venta</a></p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Canal</th><th>Pago</th><th>Productos</th><th>Total</th><th>Registró</th></tr>
+    </thead>
+    <tbody>
+      {% for v in ventas %}
+        <tr>
+          <td>{{ v.created_at.strftime('%d/%m/%Y %H:%M') if v.created_at else '' }}</td>
+          <td>{{ v.canal or '—' }}</td>
+          <td>{{ v.metodo_pago or '—' }}</td>
+          <td>
+            {% for it in v.items %}
+              {{ it.cantidad | int if it.cantidad == it.cantidad | int else it.cantidad }}× {{ it.producto.nombre }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>{{ "%.2f"|format(v.total) }}</td>
+          <td>{{ v.usuario.username if v.usuario else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">Aún no hay ventas registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

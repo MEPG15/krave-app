@@ -16,6 +16,7 @@ from ..database import get_db
 from ..dependencies import require_superadmin
 from ..models import Insumo, Producto, Receta, RoleEnum, Usuario
 from ..security import hash_password
+from ..utils import parse_decimal
 from ..web import flash, render
 
 router = APIRouter(prefix="/admin")
@@ -54,8 +55,8 @@ def crear_insumo(
     request: Request,
     nombre: str = Form(...),
     unidad_medida: str = Form(...),
-    stock_actual: float = Form(0.0),
-    stock_teorico: float = Form(0.0),
+    stock_actual: str = Form("0"),
+    stock_teorico: str = Form("0"),
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
 ):
@@ -69,8 +70,8 @@ def crear_insumo(
         Insumo(
             nombre=nombre,
             unidad_medida=unidad_medida,
-            stock_actual=max(0.0, stock_actual),
-            stock_teorico=max(0.0, stock_teorico),
+            stock_actual=max(0.0, parse_decimal(stock_actual)),
+            stock_teorico=max(0.0, parse_decimal(stock_teorico)),
         )
     )
     try:
@@ -97,7 +98,7 @@ def productos_view(
 def crear_producto(
     request: Request,
     nombre: str = Form(...),
-    precio_venta: float = Form(0.0),
+    precio_venta: str = Form("0"),
     descripcion: str = Form(""),
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
@@ -110,7 +111,7 @@ def crear_producto(
     db.add(
         Producto(
             nombre=nombre,
-            precio_venta=max(0.0, precio_venta),
+            precio_venta=max(0.0, parse_decimal(precio_venta)),
             descripcion=descripcion.strip() or None,
         )
     )
@@ -151,7 +152,7 @@ def agregar_ingrediente(
     producto_id: int,
     request: Request,
     insumo_id: int = Form(...),
-    cantidad: float = Form(...),
+    cantidad: str = Form(...),
     db: Session = Depends(get_db),
     user: Usuario = Depends(require_superadmin),
 ):
@@ -160,11 +161,12 @@ def agregar_ingrediente(
     if producto is None or insumo is None:
         flash(request, "Producto o insumo inválido.", "error")
         return RedirectResponse("/admin/productos", status_code=303)
-    if cantidad <= 0:
+    cantidad_val = parse_decimal(cantidad)
+    if cantidad_val <= 0:
         flash(request, "La cantidad debe ser mayor que cero.", "error")
         return RedirectResponse(f"/admin/productos/{producto_id}/receta", status_code=303)
 
-    db.add(Receta(producto_id=producto_id, insumo_id=insumo_id, cantidad=cantidad))
+    db.add(Receta(producto_id=producto_id, insumo_id=insumo_id, cantidad=cantidad_val))
     try:
         db.commit()
         flash(request, f"«{insumo.nombre}» añadido a la receta.", "success")

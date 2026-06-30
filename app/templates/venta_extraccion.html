@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Revisar pedido · Krave{% endblock %}
+
+{% set canales = ["WhatsApp", "Rappi", "PedidosYa", "Local"] %}
+{% set metodos = ["Efectivo", "Tarjeta", "Transferencia", "Mercado Pago"] %}
+
+{% block content %}
+<p><a class="btn-ghost" href="/operador/ventas/nueva">← Nuevo pedido</a></p>
+<h1>Revisar y confirmar venta</h1>
+<p class="muted">La IA interpretó el pedido. Revisa cada fila y corrige lo que haga
+falta antes de guardar. El producto se elige del maestro de recetas.</p>
+
+{% if texto %}
+<div class="card">
+  <h2>Pedido original</h2>
+  <p class="pedido-original">{{ texto }}</p>
+</div>
+{% endif %}
+
+<form method="post" action="/operador/ventas/confirmar">
+  <input type="hidden" name="texto_original" value="{{ texto }}">
+
+  <div class="card">
+    <div class="row-form">
+      <label>Canal
+        <select name="canal">
+          {% if extraccion.canal and extraccion.canal not in canales %}
+            <option value="{{ extraccion.canal }}" selected>{{ extraccion.canal }}</option>
+          {% endif %}
+          {% for c in canales %}
+            <option value="{{ c }}" {% if c == extraccion.canal %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Método de pago
+        <select name="metodo_pago">
+          {% if extraccion.metodo_pago and extraccion.metodo_pago not in metodos %}
+            <option value="{{ extraccion.metodo_pago }}" selected>{{ extraccion.metodo_pago }}</option>
+          {% endif %}
+          {% for m in metodos %}
+            <option value="{{ m }}" {% if m == extraccion.metodo_pago %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Productos</h2>
+    <table>
+      <thead>
+        <tr><th>Producto</th><th>Cantidad</th><th></th></tr>
+      </thead>
+      <tbody id="filas-venta">
+        {% for fila in filas %}
+        <tr>
+          <td>
+            <select name="producto_id">
+              <option value="">— Selecciona —</option>
+              {% for p in productos %}
+                <option value="{{ p.id }}" {% if p.id == fila.producto_id %}selected{% endif %}>{{ p.nombre }}</option>
+              {% endfor %}
+            </select>
+            {% if fila.detectado %}<small class="muted">IA: «{{ fila.detectado }}»</small>{% endif %}
+          </td>
+          <td>
+            <input type="text" inputmode="decimal" name="cantidad" value="{{ fila.cantidad }}">
+          </td>
+          <td><button type="button" class="btn-danger quitar-fila">Quitar</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p><button type="button" id="add-fila" class="btn-ghost">+ Agregar producto</button></p>
+  </div>
+
+  <button type="submit" class="btn-primary">Confirmar y Guardar</button>
+</form>
+
+{# Plantilla para nuevas filas (clonada por ventas.js). #}
+<template id="fila-template">
+  <tr>
+    <td>
+      <select name="producto_id">
+        <option value="">— Selecciona —</option>
+        {% for p in productos %}
+          <option value="{{ p.id }}">{{ p.nombre }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+      <input type="text" inputmode="decimal" name="cantidad" value="1">
+    </td>
+    <td><button type="button" class="btn-danger quitar-fila">Quitar</button></td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ventas.js"></script>
+{% endblock %}

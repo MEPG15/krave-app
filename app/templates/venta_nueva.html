@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Nueva venta · Krave{% endblock %}
+{% block content %}
+<h1>Ingreso de venta</h1>
+<p class="muted">Pega el pedido tal como llegó por WhatsApp. La IA lo interpretará
+y luego podrás revisarlo y corregirlo antes de guardar.</p>
+
+<div class="card">
+  <form method="post" action="/operador/ventas/extraer">
+    <label>Pedido (lenguaje natural)
+      <textarea name="texto" rows="5" required
+        placeholder="Ej: 1 combo 400gr sólo bondiola + 2 chorizos con sólo patacón Rappi pago por tarjeta"></textarea>
+    </label>
+    <button type="submit" class="btn-primary">Interpretar pedido</button>
+  </form>
+</div>
+{% endblock %}
